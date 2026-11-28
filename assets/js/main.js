@@ -49,20 +49,63 @@ const products = [
   },
 ];
 
+let cart = [];
+
 const container = document.querySelector(".products-grid");
 
-const htmlString = products
-  .map((product) => {
-    return `
-      <article class="product-card">
-        <img src="${product.image}" alt="${product.title}">
-        <h3>${product.title}</h3>
-        <p class="product-desc">${product.desc}</p>
-        <p class="product-price"><strong>${product.price} грн</strong></p>
-        <button type="button" class="btn btn-buy" data-id="${product.id}">Купити</button>
-      </article>
-    `;
-  })
-  .join("");
+if (container) {
+  const htmlString = products
+    .map((product) => {
+      return `
+        <article class="product-card">
+          <img src="${product.image}" alt="${product.title}">
+          <h3>${product.title}</h3>
+          <p class="product-desc">${product.desc}</p>
+          <p class="product-price"><strong>${product.price} грн</strong></p>
+          <button type="button" class="btn btn-buy" data-id="${product.id}">Купити</button>
+        </article>
+      `;
+    })
+    .join("");
 
-container.innerHTML = htmlString;
+  container.innerHTML = htmlString;
+
+  container.addEventListener("click", (event) => {
+    if (event.target.classList.contains("btn-buy")) {
+      const productId = Number(event.target.dataset.id);
+      const selectedProduct = products.find((p) => p.id === productId);
+
+      if (selectedProduct) {
+        addToCart(selectedProduct);
+      }
+    }
+  });
+}
+
+function addToCart(product) {
+  const existingItem = cart.find((item) => item.id === product.id);
+
+  if (existingItem) {
+    existingItem.quantity += 1;
+  } else {
+    cart.push({ ...product, quantity: 1 });
+  }
+
+  updateUI();
+}
+
+function calculateTotal() {
+  return cart.reduce((total, item) => total + item.price * item.quantity, 0);
+}
+
+function updateUI() {
+  const cartCounter = document.querySelector(".cart-counter");
+  const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+
+  if (cartCounter) {
+    cartCounter.textContent = totalItems;
+  }
+
+  console.log("Поточний кошик:", cart);
+  console.log("Загальна сума:", calculateTotal(), "грн");
+}Ы
