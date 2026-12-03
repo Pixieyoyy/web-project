@@ -35,7 +35,7 @@ async function initShop() {
     const htmlString = data
       .map(
         (product) => `
-          <article class="product-card">
+          <article class="product-card" draggable="true" data-id="${product.id}">
             <img src="${product.image}" alt="${product.title}">
             <h3>${product.title}</h3>
             <p class="product-desc">${product.description}</p>
@@ -53,9 +53,10 @@ async function initShop() {
   }
 }
 
-const container = document.querySelector(".products-grid");
-if (container) {
-  container.addEventListener("click", (event) => {
+const productsContainer = document.querySelector(".products-grid");
+
+if (productsContainer) {
+  productsContainer.addEventListener("click", (event) => {
     if (event.target.classList.contains("btn-buy")) {
       const productId = Number(event.target.dataset.id);
       const selectedProduct = globalStoreProducts.find((p) => p.id === productId);
@@ -63,6 +64,19 @@ if (container) {
       if (selectedProduct) {
         addToCart(selectedProduct);
       }
+    }
+  });
+
+  productsContainer.addEventListener("dragstart", (event) => {
+    if (event.target.classList.contains("product-card")) {
+      event.dataTransfer.setData("text/plain", event.target.dataset.id);
+      event.target.classList.add("dragging");
+    }
+  });
+
+  productsContainer.addEventListener("dragend", (event) => {
+    if (event.target.classList.contains("product-card")) {
+      event.target.classList.remove("dragging");
     }
   });
 }
@@ -153,6 +167,31 @@ if (cartOverlay) {
   cartOverlay.addEventListener("click", (event) => {
     if (event.target === cartOverlay) {
       closeCartModal();
+    }
+  });
+}
+
+const favoritesZone = document.getElementById("favoritesZone");
+
+if (favoritesZone) {
+  favoritesZone.addEventListener("dragover", (event) => {
+    event.preventDefault();
+    favoritesZone.classList.add("drag-over");
+  });
+
+  favoritesZone.addEventListener("dragleave", () => {
+    favoritesZone.classList.remove("drag-over");
+  });
+
+  favoritesZone.addEventListener("drop", (event) => {
+    event.preventDefault();
+    favoritesZone.classList.remove("drag-over");
+
+    const productId = event.dataTransfer.getData("text/plain");
+    const product = globalStoreProducts.find((p) => p.id === Number(productId));
+
+    if (product) {
+      favoritesZone.innerHTML += `<div class="fav-item">${product.title} — $${product.price}</div>`;
     }
   });
 }
