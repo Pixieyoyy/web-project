@@ -51,25 +51,65 @@ const products = [
 
 let cart = [];
 
+
+function delay(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+
+function fetchProducts() {
+  return new Promise((resolve, reject) => {
+    setTimeout(() => {
+      
+      resolve(products);
+
+  
+    }, 1500); 
+  });
+}
+
+async function initShop() {
+  const loader = document.getElementById("loader");
+  const container = document.querySelector(".products-grid");
+
+  if (!container || !loader) return;
+
+  
+  loader.classList.remove("hidden");
+  container.innerHTML = ""; 
+
+  try {
+   
+    const data = await fetchProducts();
+
+  
+    loader.classList.add("hidden");
+
+  
+    const htmlString = data
+      .map(
+        (product) => `
+          <article class="product-card">
+            <img src="${product.image}" alt="${product.title}">
+            <h3>${product.title}</h3>
+            <p class="product-desc">${product.desc}</p>
+            <p class="product-price"><strong>${product.price} грн</strong></p>
+            <button type="button" class="btn btn-buy" data-id="${product.id}">Купити</button>
+          </article>
+        `
+      )
+      .join("");
+
+    container.innerHTML = htmlString;
+  } catch (error) {
+    // Обробка помилки
+    loader.classList.add("hidden");
+    container.innerHTML = `<p class="error" style="color: #ef4444; text-align: center; padding: 2rem;">Помилка: ${error.message}</p>`;
+  }
+}
+
 const container = document.querySelector(".products-grid");
-
 if (container) {
-  const htmlString = products
-    .map((product) => {
-      return `
-        <article class="product-card">
-          <img src="${product.image}" alt="${product.title}">
-          <h3>${product.title}</h3>
-          <p class="product-desc">${product.desc}</p>
-          <p class="product-price"><strong>${product.price} грн</strong></p>
-          <button type="button" class="btn btn-buy" data-id="${product.id}">Купити</button>
-        </article>
-      `;
-    })
-    .join("");
-
-  container.innerHTML = htmlString;
-
   container.addEventListener("click", (event) => {
     if (event.target.classList.contains("btn-buy")) {
       const productId = Number(event.target.dataset.id);
@@ -108,4 +148,6 @@ function updateUI() {
 
   console.log("Поточний кошик:", cart);
   console.log("Загальна сума:", calculateTotal(), "грн");
-}Ы
+}
+
+initShop();
