@@ -51,20 +51,15 @@ const products = [
 
 let cart = [];
 
-
 function delay(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-
 function fetchProducts() {
   return new Promise((resolve, reject) => {
     setTimeout(() => {
-      
       resolve(products);
-
-  
-    }, 1500); 
+    }, 1500);
   });
 }
 
@@ -74,18 +69,14 @@ async function initShop() {
 
   if (!container || !loader) return;
 
-  
   loader.classList.remove("hidden");
-  container.innerHTML = ""; 
+  container.innerHTML = "";
 
   try {
-   
     const data = await fetchProducts();
 
-  
     loader.classList.add("hidden");
 
-  
     const htmlString = data
       .map(
         (product) => `
@@ -102,7 +93,6 @@ async function initShop() {
 
     container.innerHTML = htmlString;
   } catch (error) {
-    // Обробка помилки
     loader.classList.add("hidden");
     container.innerHTML = `<p class="error" style="color: #ef4444; text-align: center; padding: 2rem;">Помилка: ${error.message}</p>`;
   }
@@ -146,8 +136,70 @@ function updateUI() {
     cartCounter.textContent = totalItems;
   }
 
-  console.log("Поточний кошик:", cart);
-  console.log("Загальна сума:", calculateTotal(), "грн");
+  renderCartItems();
+}
+
+function renderCartItems() {
+  const cartItemsContainer = document.getElementById("cartItemsContainer");
+  const cartTotalSum = document.getElementById("cartTotalSum");
+
+  if (!cartItemsContainer) return;
+
+  if (cart.length === 0) {
+    cartItemsContainer.innerHTML = "<p>Кошик порожній.</p>";
+  } else {
+    const html = cart
+      .map(
+        (item) => `
+          <div class="cart-item">
+            <img src="${item.image}" alt="${item.title}" style="width: 60px; height: 40px; object-fit: cover; border-radius: 4px;">
+            <div style="flex: 1; margin-left: 12px;">
+              <strong>${item.title}</strong><br>
+              <span>${item.price} грн × ${item.quantity}</span>
+            </div>
+            <div style="font-weight: 600;">${item.price * item.quantity} грн</div>
+          </div>
+        `
+      )
+      .join("");
+
+    cartItemsContainer.innerHTML = html;
+  }
+
+  if (cartTotalSum) {
+    cartTotalSum.textContent = calculateTotal();
+  }
+}
+
+const cartButton = document.querySelector(".btn-cart");
+const cartOverlay = document.getElementById("cartOverlay");
+const closeBtn = document.getElementById("closeCartBtn");
+
+function openCartModal() {
+  if (!cartOverlay) return;
+  cartOverlay.classList.remove("hidden");
+  renderCartItems();
+}
+
+function closeCartModal() {
+  if (!cartOverlay) return;
+  cartOverlay.classList.add("hidden");
+}
+
+if (cartButton) {
+  cartButton.addEventListener("click", openCartModal);
+}
+
+if (closeBtn) {
+  closeBtn.addEventListener("click", closeCartModal);
+}
+
+if (cartOverlay) {
+  cartOverlay.addEventListener("click", (event) => {
+    if (event.target === cartOverlay) {
+      closeCartModal();
+    }
+  });
 }
 
 initShop();
