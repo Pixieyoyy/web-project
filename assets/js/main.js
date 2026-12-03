@@ -1,66 +1,20 @@
-const products = [
-  {
-    id: 1,
-    title: "Смартфон X-Pro",
-    desc: "Потужний процесор та неймовірна камера.",
-    price: 25000,
-    category: "smartphones",
-    image: "https://placehold.co/300x200",
-  },
-  {
-    id: 2,
-    title: "Навушники SoundWave",
-    desc: "Кристально чистий звук та шумопоглинання.",
-    price: 5000,
-    category: "headphones",
-    image: "https://placehold.co/300x200",
-  },
-  {
-    id: 3,
-    title: "SmartWatch Series 5",
-    desc: "Ваш надійний помічник для здоров'я.",
-    price: 12000,
-    category: "smartwatches",
-    image: "https://placehold.co/300x200",
-  },
-  {
-    id: 4,
-    title: "Ноутбук ProBook Air 15",
-    desc: "Легкий корпус та автономність до 14 годин.",
-    price: 42000,
-    category: "laptops",
-    image: "https://placehold.co/300x200",
-  },
-  {
-    id: 5,
-    title: "Ноутбук Gaming Legion 16",
-    desc: "Висока продуктивність та екран 165 Гц.",
-    price: 64000,
-    category: "laptops",
-    image: "https://placehold.co/300x200",
-  },
-  {
-    id: 6,
-    title: "Смартфон PixelNote 11",
-    desc: "Яскравий дисплей та швидка зарядка.",
-    price: 21500,
-    category: "smartphones",
-    image: "https://placehold.co/300x200",
-  },
-];
-
+let globalStoreProducts = [];
 let cart = [];
 
-function delay(ms) {
-  return new Promise((resolve) => setTimeout(resolve, ms));
-}
+async function fetchProducts() {
+  try {
+    const response = await fetch("https://fakestoreapi.com/products?limit=8");
 
-function fetchProducts() {
-  return new Promise((resolve, reject) => {
-    setTimeout(() => {
-      resolve(products);
-    }, 1500);
-  });
+    if (!response.ok) {
+      throw new Error(`HTTP помилка: ${response.status}`);
+    }
+
+    const realProducts = await response.json();
+    return realProducts;
+  } catch (error) {
+    console.error("Помилка завантаження товарів:", error.message);
+    throw error;
+  }
 }
 
 async function initShop() {
@@ -74,6 +28,7 @@ async function initShop() {
 
   try {
     const data = await fetchProducts();
+    globalStoreProducts = data;
 
     loader.classList.add("hidden");
 
@@ -83,8 +38,8 @@ async function initShop() {
           <article class="product-card">
             <img src="${product.image}" alt="${product.title}">
             <h3>${product.title}</h3>
-            <p class="product-desc">${product.desc}</p>
-            <p class="product-price"><strong>${product.price} грн</strong></p>
+            <p class="product-desc">${product.description}</p>
+            <p class="product-price"><strong>$${product.price}</strong></p>
             <button type="button" class="btn btn-buy" data-id="${product.id}">Купити</button>
           </article>
         `
@@ -103,7 +58,7 @@ if (container) {
   container.addEventListener("click", (event) => {
     if (event.target.classList.contains("btn-buy")) {
       const productId = Number(event.target.dataset.id);
-      const selectedProduct = products.find((p) => p.id === productId);
+      const selectedProduct = globalStoreProducts.find((p) => p.id === productId);
 
       if (selectedProduct) {
         addToCart(selectedProduct);
@@ -155,9 +110,9 @@ function renderCartItems() {
             <img src="${item.image}" alt="${item.title}" style="width: 60px; height: 40px; object-fit: cover; border-radius: 4px;">
             <div style="flex: 1; margin-left: 12px;">
               <strong>${item.title}</strong><br>
-              <span>${item.price} грн × ${item.quantity}</span>
+              <span>$${item.price} × ${item.quantity}</span>
             </div>
-            <div style="font-weight: 600;">${item.price * item.quantity} грн</div>
+            <div style="font-weight: 600;">$${(item.price * item.quantity).toFixed(2)}</div>
           </div>
         `
       )
@@ -167,7 +122,7 @@ function renderCartItems() {
   }
 
   if (cartTotalSum) {
-    cartTotalSum.textContent = calculateTotal();
+    cartTotalSum.textContent = calculateTotal().toFixed(2);
   }
 }
 
