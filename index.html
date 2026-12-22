@@ -10,6 +10,18 @@
     <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
+    <script>
+        // Застосовуємо тему до першого малювання сторінки, щоб не було спалаху (FOUC)
+        try {
+            const savedTheme = localStorage.getItem("techshop_theme");
+            const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+            if (savedTheme === "dark" || (!savedTheme && prefersDark)) {
+                document.body.classList.add("dark-theme");
+            }
+        } catch (error) {
+            console.error("Не вдалося прочитати тему:", error);
+        }
+    </script>
 
     <header class="header">
         <div class="header-container">
@@ -27,6 +39,12 @@
                     <li><a href="#">Товари</a></li>
                     <li><a href="#">Про нас</a></li>
                     <li><a href="#">Контакти</a></li>
+                    <li>
+                        <button type="button" class="btn btn-theme" id="themeToggleBtn" aria-label="Перемкнути тему">
+                            <span class="theme-icon">🌙</span>
+                            <span class="theme-text">Темна тема</span>
+                        </button>
+                    </li>
                     <li>
                         <a href="checkout.html" class="btn btn-cart">
                             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="20" height="20">
@@ -118,6 +136,7 @@
             </div>
             <div class="modal-footer">
                 <h3>Разом: <span id="cartTotalSum">0</span> грн</h3>
+                <button type="button" class="btn-clear-cart hidden" id="clearCartBtn">Очистити кошик</button>
                 <form id="checkoutOrderForm" class="order-form" novalidate>
                     <div class="form-group">
                         <label for="clientName">ПІБ покупця:</label>
