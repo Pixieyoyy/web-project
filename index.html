@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="uk">
 <head>
     <meta charset="UTF-8">
@@ -77,11 +77,32 @@
                 <div class="spinner"></div>
                 <p>Завантаження товарів...</p>
             </div>
-            <div class="search-container">
-                <input type="text" id="searchInput" placeholder="Почніть вводити назву товару..." aria-label="Пошук товарів" autocomplete="off">
-                <span id="searchResultCount" aria-live="polite"></span>
-            </div>
+            <section class="catalog-toolbar" aria-label="Фільтри каталогу">
+                <input type="search" id="searchInput" class="toolbar-control" placeholder="Пошук за назвою товару..." aria-label="Пошук товарів" maxlength="50" autocomplete="off">
+                <select id="categorySelect" class="toolbar-control" aria-label="Категорія">
+                    <option value="all">Усі категорії</option>
+                </select>
+                <select id="sortSelect" class="toolbar-control" aria-label="Сортування">
+                    <option value="default">За замовчуванням</option>
+                    <option value="price_asc">Ціна: від дешевих до дорогих</option>
+                    <option value="price_desc">Ціна: від дорогих до дешевих</option>
+                    <option value="title_asc">Назва: А → Я</option>
+                    <option value="rating_desc">Рейтинг: найкращі спочатку</option>
+                </select>
+                <input type="number" id="minPriceInput" class="toolbar-control toolbar-price" placeholder="Ціна від" aria-label="Мінімальна ціна" min="0" step="any">
+                <input type="number" id="maxPriceInput" class="toolbar-control toolbar-price" placeholder="Ціна до" aria-label="Максимальна ціна" min="0" step="any">
+                <select id="perPageSelect" class="toolbar-control" aria-label="Товарів на сторінці">
+                    <option value="4">По 4 на сторінці</option>
+                    <option value="6" selected>По 6 на сторінці</option>
+                    <option value="8">По 8 на сторінці</option>
+                    <option value="12">По 12 на сторінці</option>
+                </select>
+                <button type="button" class="btn btn-secondary" id="resetFiltersBtn">Скинути</button>
+                <button type="button" class="btn btn-secondary" id="shareLinkBtn">🔗 Поділитися</button>
+            </section>
             <div class="products-grid"></div>
+            <p class="catalog-info" id="catalogInfo" aria-live="polite"></p>
+            <nav class="pagination" id="pagination" aria-label="Сторінки каталогу"></nav>
             <div class="favorites-zone" id="favoritesZone">
                 <p>Перетягніть сюди товари в Улюблене</p>
             </div>
