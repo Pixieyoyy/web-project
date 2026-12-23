@@ -612,7 +612,9 @@ body {
   width: 100%;
 }
 
-.order-form .form-group input {
+.order-form .form-group input,
+.order-form .form-group select,
+.order-form .form-group textarea {
   border-color: #d1d5db;
   background-color: white;
 }
@@ -692,7 +694,9 @@ body {
 }
 
 .toolbar-control,
-.order-form .form-group input {
+.order-form .form-group input,
+.order-form .form-group select,
+.order-form .form-group textarea {
   background-color: var(--bg-card);
   color: var(--text-main);
   border-color: var(--border-color);
@@ -889,4 +893,37 @@ body {
   background-color: var(--primary-color);
   border-color: var(--primary-color);
   color: white;
+}
+
+/* ===== Лаба 18: перегляд DTO ===== */
+.order-form .form-group textarea {
+  resize: vertical;
+}
+
+.dto-preview-box {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background-color: var(--bg-primary);
+  color: var(--text-main);
+}
+
+.dto-preview-box summary {
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.dto-preview-code {
+  max-height: 300px;
+  margin: 12px 0;
+  overflow: auto;
+  font-family: Consolas, monospace;
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+#copyDtoBtn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }

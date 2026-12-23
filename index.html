@@ -144,7 +144,8 @@
         <p class="copyright">&copy; 2026 TechShop. Всі права захищені. оновлено!</p>
     </footer>
 
-    <script src="./assets/js/main.js" type="module"></script>
+    <script src="./assets/js/orderService.js" defer></script>
+    <script src="./assets/js/main.js" defer></script>
 
     <div class="modal-overlay hidden" id="cartOverlay">
         <div class="modal-window">
@@ -161,25 +162,51 @@
                 <form id="checkoutOrderForm" class="order-form" novalidate>
                     <div class="form-group">
                         <label for="clientName">ПІБ покупця:</label>
-                        <input type="text" id="clientName" name="clientName" placeholder="Коваленко Олександр Сергійович" autocomplete="name">
+                        <input type="text" id="clientName" name="client_name" placeholder="Коваленко Олександр Сергійович" autocomplete="name">
                         <span class="error-text" id="nameError"></span>
                     </div>
                     <div class="form-group">
                         <label for="clientPhone">Номер телефону (+380...):</label>
-                        <input type="tel" id="clientPhone" name="clientPhone" placeholder="+38 (097) 123-45-67" autocomplete="tel">
+                        <input type="tel" id="clientPhone" name="client_phone" placeholder="+38 (097) 123-45-67" autocomplete="tel">
                         <span class="error-text" id="phoneError"></span>
                     </div>
                     <div class="form-group">
                         <label for="clientEmail">Електронна пошта:</label>
-                        <input type="email" id="clientEmail" name="clientEmail" placeholder="olexandr@example.com" autocomplete="email">
+                        <input type="email" id="clientEmail" name="client_email" placeholder="olexandr@example.com" autocomplete="email">
                         <span class="error-text" id="emailError"></span>
                     </div>
                     <div class="form-group">
+                        <label for="deliveryCity">Місто доставки</label>
+                        <input type="text" id="deliveryCity" name="delivery_city" placeholder="Київ" autocomplete="address-level2" required>
+                        <span class="error-text" id="cityError"></span>
+                    </div>
+                    <div class="form-group">
+                        <label for="deliveryBranch">Номер відділення</label>
+                        <input type="number" id="deliveryBranch" name="delivery_branch" placeholder="12" min="1">
+                    </div>
+                    <div class="form-group">
+                        <label for="paymentType">Спосіб оплати</label>
+                        <select id="paymentType" name="payment_type">
+                            <option value="card_online">Карткою онлайн</option>
+                            <option value="cash_on_delivery">Оплата при отриманні</option>
+                            <option value="apple_pay">Apple Pay</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="orderComment">Коментар до замовлення</label>
+                        <textarea id="orderComment" name="order_comment" rows="2" placeholder="Необов'язково"></textarea>
+                    </div>
+                    <div class="form-group">
                         <label for="orderPromo">Промокод (якщо є):</label>
-                        <input type="text" id="orderPromo" name="orderPromo" placeholder="Введіть SALE10 для знижки 10%" autocomplete="off">
+                        <input type="text" id="orderPromo" name="promo_code" placeholder="Введіть SALE10 для знижки 10%" autocomplete="off">
                     </div>
                     <button type="submit" class="btn btn-primary" id="btnPlaceOrder">Підтвердити замовлення</button>
                 </form>
+                <details class="dto-preview-box">
+                    <summary>Попередній перегляд DTO для бекенда (JSON)</summary>
+                    <pre id="dtoPreviewOutput" class="dto-preview-code">Оформіть замовлення, щоб побачити DTO...</pre>
+                    <button type="button" class="btn btn-secondary" id="copyDtoBtn" disabled>Копіювати JSON DTO</button>
+                </details>
             </div>
         </div>
     </div>
