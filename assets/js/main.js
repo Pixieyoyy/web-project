@@ -18,8 +18,12 @@ function applyTheme(themeName) {
   document.body.classList.toggle("dark-theme", isDark);
 
   if (!themeToggleBtn) return;
-  themeToggleBtn.querySelector(".theme-icon").textContent = isDark ? "☀️" : "🌙";
+  // Емодзі всередині тегу видно лише тоді, коли Lucide не завантажився
+  themeToggleBtn.querySelector(".theme-icon").innerHTML = isDark
+    ? '<i data-lucide="sun" class="ui-icon">☀️</i>'
+    : '<i data-lucide="moon" class="ui-icon">🌙</i>';
   themeToggleBtn.querySelector(".theme-text").textContent = isDark ? "Світла тема" : "Темна тема";
+  refreshIcons();
 }
 
 function initTheme() {
@@ -117,17 +121,20 @@ function renderProducts(productsToDisplay) {
   container.innerHTML = productsToDisplay
     .map(
       (product) => `
-        <article class="product-card" draggable="true" data-id="${product.id}">
+        <article class="product-card" draggable="true" data-id="${product.id}" data-aos="fade-up">
           <img src="${product.image}" alt="${product.title}">
           <h3>${product.title}</h3>
           <p class="product-desc">${product.description}</p>
           <p class="product-rating">⭐ ${product.rating?.rate ?? "—"} (${product.rating?.count ?? 0})</p>
           <p class="product-price"><strong>$${product.price}</strong></p>
-          <button type="button" class="btn btn-buy" data-id="${product.id}">Купити</button>
+          <button type="button" class="btn btn-buy" data-id="${product.id}"><i data-lucide="shopping-cart" class="ui-icon"></i>Купити</button>
         </article>
       `
     )
     .join("");
+
+  refreshIcons();
+  refreshScrollAnimations();
 }
 
 // ===== Стан каталогу =====
@@ -461,16 +468,10 @@ document.addEventListener("keydown", (event) => {
   if (button && !button.disabled) goToPage(Number(button.dataset.page));
 });
 
-async function copyWithFeedback(text, button) {
-  const initialLabel = button.dataset.label || button.textContent;
-  button.dataset.label = initialLabel;
-
+async function copyToClipboard(text, successMessage) {
   try {
     await navigator.clipboard.writeText(text);
-    button.textContent = "✅ Скопійовано";
-    setTimeout(() => {
-      button.textContent = initialLabel;
-    }, 2000);
+    showToast(successMessage, "info");
   } catch (error) {
     console.error("Не вдалося скопіювати:", error);
     window.prompt("Скопіюйте вручну:", text);
@@ -479,7 +480,7 @@ async function copyWithFeedback(text, button) {
 
 if (shareLinkBtn) {
   shareLinkBtn.addEventListener("click", () => {
-    copyWithFeedback(window.location.href, shareLinkBtn);
+    copyToClipboard(window.location.href, "Посилання скопійовано");
   });
 }
 
@@ -526,9 +527,9 @@ const productsContainer = document.querySelector(".products-grid");
 
 if (productsContainer) {
   productsContainer.addEventListener("click", (event) => {
-    if (event.target.classList.contains("btn-buy")) {
-      addToCart(event.target.dataset.id);
-    }
+    // closest(), бо клік може потрапити на іконку всередині кнопки
+    const button = event.target.closest(".btn-buy");
+    if (button) addToCart(button.dataset.id);
   });
 
   productsContainer.addEventListener("dragstart", (event) => {
@@ -542,6 +543,15 @@ if (productsContainer) {
     if (event.target.classList.contains("product-card")) {
       event.target.classList.remove("dragging");
     }
+  });
+}
+
+const promoSlider = document.getElementById("promoSwiper");
+
+if (promoSlider) {
+  promoSlider.addEventListener("click", (event) => {
+    const button = event.target.closest(".btn-promo");
+    if (button) addToCart(button.dataset.productId);
   });
 }
 
@@ -569,7 +579,11 @@ function updateCartQuantityImmutable(currentCart, productId, delta) {
 function addToCart(productId) {
   const id = Number(productId);
   const product = globalStoreProducts.find((p) => p.id === id);
-  if (!product) return;
+
+  if (!product) {
+    showToast("Товар зараз недоступний. Спробуйте трохи пізніше.", "error");
+    return;
+  }
 
   const isInCart = cart.some((item) => item.id === id);
   cart = isInCart
@@ -578,6 +592,7 @@ function addToCart(productId) {
 
   saveCartToStorage();
   updateUI();
+  showToast(`Додано в кошик: ${product.title}`, "success");
 }
 
 function changeCartQuantity(productId, delta) {
@@ -665,7 +680,10 @@ if (cartItemsList) {
 }
 
 if (clearCartBtn) {
-  clearCartBtn.addEventListener("click", clearCart);
+  clearCartBtn.addEventListener("click", () => {
+    clearCart();
+    showToast("Кошик очищено", "info");
+  });
 }
 
 const cartButton = document.querySelector(".btn-cart");
@@ -764,7 +782,7 @@ if (checkoutOrderForm) {
 
 if (copyDtoBtn) {
   copyDtoBtn.addEventListener("click", () => {
-    copyWithFeedback(dtoPreviewOutput.textContent, copyDtoBtn);
+    copyToClipboard(dtoPreviewOutput.textContent, "DTO скопійовано в буфер обміну");
   });
 }
 
@@ -852,7 +870,7 @@ function handleOrderSubmit(event) {
     if (!result.success) throw new Error(result.message);
 
     const finalAmount = calculateFinalAmount(orderDTO.promo_code).toFixed(2);
-    alert(`${result.message}\nДо сплати: ${finalAmount} грн`);
+    showToast(`${result.message}\nДо сплати: ${finalAmount} грн`, "success");
 
     // Вікно не закриваємо, щоб можна було переглянути DTO
     clearCart();
@@ -860,7 +878,7 @@ function handleOrderSubmit(event) {
     sessionStorage.removeItem(DRAFT_ORDER_KEY);
   } catch (error) {
     console.error("Помилка оформлення замовлення:", error);
-    alert(error.message);
+    showToast(error.message, "error");
   }
 }
 
@@ -872,7 +890,8 @@ function renderFavoritesZone() {
   if (!favoritesZone) return;
 
   if (favoriteProductIds.length === 0) {
-    favoritesZone.innerHTML = `<p class="empty-fav">Перетягніть сюди товари в Улюблене</p>`;
+    favoritesZone.innerHTML = `<p class="empty-fav"><i data-lucide="heart" class="ui-icon"></i>Перетягніть сюди товари в Улюблене</p>`;
+    refreshIcons();
     return;
   }
 
@@ -889,16 +908,17 @@ function renderFavoritesZone() {
       return `
         <div class="fav-chip" title="${product.title}">
           <span>${shortTitle}</span>
-          <button type="button" class="btn-remove-fav" data-id="${product.id}" aria-label="Видалити з улюбленого">×</button>
+          <button type="button" class="btn-remove-fav" data-id="${product.id}" aria-label="Видалити з улюбленого"><i data-lucide="x" class="ui-icon">×</i></button>
         </div>
       `;
     })
     .join("");
 
   favoritesZone.innerHTML = `
-    <h4>Обрані товари (${favoriteProducts.length}):</h4>
+    <h4><i data-lucide="heart" class="ui-icon"></i>Обрані товари (${favoriteProducts.length}):</h4>
     <div class="fav-chips">${chips}</div>
   `;
+  refreshIcons();
 }
 
 if (favoritesZone) {
@@ -926,8 +946,10 @@ if (favoritesZone) {
   });
 
   favoritesZone.addEventListener("click", (event) => {
-    if (event.target.classList.contains("btn-remove-fav")) {
-      const productId = Number(event.target.dataset.id);
+    const button = event.target.closest(".btn-remove-fav");
+
+    if (button) {
+      const productId = Number(button.dataset.id);
       favoriteProductIds = favoriteProductIds.filter((id) => id !== productId);
       saveFavoritesToStorage();
       renderFavoritesZone();
@@ -958,6 +980,10 @@ window.addEventListener("storage", (event) => {
 // ===== Запуск =====
 
 document.addEventListener("DOMContentLoaded", () => {
+  refreshIcons();
+  initPromoSlider();
+  initScrollAnimations();
+
   updateUI();
   restoreOrderFormDraft();
 

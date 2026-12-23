@@ -7,6 +7,10 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <!-- Стилі бібліотек стоять перед style.css, щоб їх можна було перевизначити -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11.2.10/swiper-bundle.min.css" integrity="sha384-gAPqlBuTCdtVcYt9ocMOYWrnBZ4XSL6q+4eXqwNycOr4iFczhNKtnYhF3NEXJM51" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css" integrity="sha384-/rJKQnzOkEo+daG0jMjU1IwwY9unxt1NBw3Ef2fmOJ3PW/TfAg2KXVoWwMZQZtw9" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/toastify-js@1.12.0/src/toastify.css" integrity="sha384-TO4IUm4upNqQuSHA3xAk5ixibmqyKUAvTD3UIJdx9KctftYoctvBVGeH6nzXTOO2" crossorigin="anonymous">
     <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
@@ -41,15 +45,13 @@
                     <li><a href="#">Контакти</a></li>
                     <li>
                         <button type="button" class="btn btn-theme" id="themeToggleBtn" aria-label="Перемкнути тему">
-                            <span class="theme-icon">🌙</span>
+                            <span class="theme-icon"><i data-lucide="moon" class="ui-icon">🌙</i></span>
                             <span class="theme-text">Темна тема</span>
                         </button>
                     </li>
                     <li>
-                        <a href="checkout.html" class="btn btn-cart">
-                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="20" height="20">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 0 0-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a60.114 60.114 0 0 0-16.536-1.84M7.5 14.25L5.106 5.272M6 20.25a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Zm12.75 0a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Z" />
-                            </svg>
+                        <a href="checkout.html" class="btn btn-cart" id="openCartBtn">
+                            <i data-lucide="shopping-cart" class="ui-icon"></i>
                             Кошик <span class="cart-counter" id="cartCountBadge">0</span>
                             <span class="cart-total-price">(<span id="cartTotalPrice">0.00</span> грн)</span>
                         </a>
@@ -71,6 +73,53 @@
         </aside>
 
         <section class="products-content">
+            <section class="promo-section" aria-labelledby="promoTitle" data-aos="fade-up">
+                <h2 id="promoTitle">Хіти продажів та акції</h2>
+                <div class="swiper promo-swiper" id="promoSwiper">
+                    <div class="swiper-wrapper">
+                        <article class="swiper-slide promo-card">
+                            <span class="promo-badge">ХІТ</span>
+                            <h3>Ігровий монітор Samsung 49″</h3>
+                            <p>Надширокий вигнутий екран 144 Гц</p>
+                            <button type="button" class="btn btn-promo" data-product-id="14"><i data-lucide="shopping-cart" class="ui-icon"></i>Додати в кошик</button>
+                        </article>
+                        <article class="swiper-slide promo-card">
+                            <span class="promo-badge">NEW</span>
+                            <h3>Рюкзак Fjallraven</h3>
+                            <p>Для навчання та щоденних поїздок</p>
+                            <button type="button" class="btn btn-promo" data-product-id="1"><i data-lucide="shopping-cart" class="ui-icon"></i>Додати в кошик</button>
+                        </article>
+                        <article class="swiper-slide promo-card">
+                            <span class="promo-badge">ХІТ</span>
+                            <h3>Диск WD Gaming 4 ТБ</h3>
+                            <p>Місце для ігор і великих проєктів</p>
+                            <button type="button" class="btn btn-promo" data-product-id="12"><i data-lucide="shopping-cart" class="ui-icon"></i>Додати в кошик</button>
+                        </article>
+                        <article class="swiper-slide promo-card">
+                            <span class="promo-badge">NEW</span>
+                            <h3>Чоловіча куртка</h3>
+                            <p>Бавовняна модель для прохолодної погоди</p>
+                            <button type="button" class="btn btn-promo" data-product-id="3"><i data-lucide="shopping-cart" class="ui-icon"></i>Додати в кошик</button>
+                        </article>
+                        <article class="swiper-slide promo-card">
+                            <span class="promo-badge">ТОП</span>
+                            <h3>Монітор Acer 21.5″</h3>
+                            <p>Тонкий Full HD екран для дому й роботи</p>
+                            <button type="button" class="btn btn-promo" data-product-id="13"><i data-lucide="shopping-cart" class="ui-icon"></i>Додати в кошик</button>
+                        </article>
+                        <article class="swiper-slide promo-card">
+                            <span class="promo-badge">ТОП</span>
+                            <h3>Браслет John Hardy</h3>
+                            <p>Подарунок для особливої нагоди</p>
+                            <button type="button" class="btn btn-promo" data-product-id="5"><i data-lucide="shopping-cart" class="ui-icon"></i>Додати в кошик</button>
+                        </article>
+                    </div>
+                    <div class="swiper-pagination"></div>
+                    <div class="swiper-button-prev"></div>
+                    <div class="swiper-button-next"></div>
+                </div>
+            </section>
+
             <h2>Популярні товари</h2>
             <!-- Spinner / Loader -->
             <div class="loader-container" id="loader">
@@ -97,13 +146,13 @@
                     <option value="8">По 8 на сторінці</option>
                     <option value="12">По 12 на сторінці</option>
                 </select>
-                <button type="button" class="btn btn-secondary" id="resetFiltersBtn">Скинути</button>
-                <button type="button" class="btn btn-secondary" id="shareLinkBtn">🔗 Поділитися</button>
+                <button type="button" class="btn btn-secondary" id="resetFiltersBtn"><i data-lucide="rotate-ccw" class="ui-icon"></i>Скинути</button>
+                <button type="button" class="btn btn-secondary" id="shareLinkBtn"><i data-lucide="share-2" class="ui-icon"></i>Поділитися</button>
             </section>
             <div class="products-grid"></div>
             <p class="catalog-info" id="catalogInfo" aria-live="polite"></p>
             <nav class="pagination" id="pagination" aria-label="Сторінки каталогу"></nav>
-            <div class="favorites-zone" id="favoritesZone">
+            <div class="favorites-zone" id="favoritesZone" data-aos="fade-up">
                 <p>Перетягніть сюди товари в Улюблене</p>
             </div>
         </section>
@@ -144,7 +193,13 @@
         <p class="copyright">&copy; 2026 TechShop. Всі права захищені. оновлено!</p>
     </footer>
 
+    <!-- Спочатку бібліотеки, потім власні скрипти, які їх використовують -->
+    <script src="https://cdn.jsdelivr.net/npm/swiper@11.2.10/swiper-bundle.min.js" integrity="sha384-2UI1PfnXFjVMQ7/ZDEF70CR943oH3v6uZrFQGGqJYlvhh4g6z6uVktxYbOlAczav" crossorigin="anonymous" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js" integrity="sha384-n1AULnKdMJlK1oQCLNDL9qZsDgXtH6jRYFCpBtWFc+a9Yve0KSoMn575rk755NJZ" crossorigin="anonymous" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/toastify-js@1.12.0/src/toastify.js" integrity="sha384-VwoO4KYHycI5E2Vzjf4m+IY3C8JKnLhRzzVeR7n4Qdx+Qkq0YUC3aiJ6vY0XVlVT" crossorigin="anonymous" defer></script>
+    <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js" integrity="sha384-ieG+IKD0d/ZPXyCBTMVAbqsQdns8QGJR/e26WMw7M4fkaI/rHcS/YIoi+ah9WGge" crossorigin="anonymous" defer></script>
     <script src="./assets/js/orderService.js" defer></script>
+    <script src="./assets/js/uiPlugins.js" defer></script>
     <script src="./assets/js/main.js" defer></script>
 
     <div class="modal-overlay hidden" id="cartOverlay">
@@ -158,7 +213,7 @@
             </div>
             <div class="modal-footer">
                 <h3>Разом: <span id="cartTotalSum">0</span> грн</h3>
-                <button type="button" class="btn-clear-cart hidden" id="clearCartBtn">Очистити кошик</button>
+                <button type="button" class="btn-clear-cart hidden" id="clearCartBtn"><i data-lucide="trash-2" class="ui-icon"></i>Очистити кошик</button>
                 <form id="checkoutOrderForm" class="order-form" novalidate>
                     <div class="form-group">
                         <label for="clientName">ПІБ покупця:</label>
@@ -200,12 +255,12 @@
                         <label for="orderPromo">Промокод (якщо є):</label>
                         <input type="text" id="orderPromo" name="promo_code" placeholder="Введіть SALE10 для знижки 10%" autocomplete="off">
                     </div>
-                    <button type="submit" class="btn btn-primary" id="btnPlaceOrder">Підтвердити замовлення</button>
+                    <button type="submit" class="btn btn-primary" id="btnPlaceOrder"><i data-lucide="circle-check" class="ui-icon"></i>Підтвердити замовлення</button>
                 </form>
                 <details class="dto-preview-box">
                     <summary>Попередній перегляд DTO для бекенда (JSON)</summary>
                     <pre id="dtoPreviewOutput" class="dto-preview-code">Оформіть замовлення, щоб побачити DTO...</pre>
-                    <button type="button" class="btn btn-secondary" id="copyDtoBtn" disabled>Копіювати JSON DTO</button>
+                    <button type="button" class="btn btn-secondary" id="copyDtoBtn" disabled><i data-lucide="copy" class="ui-icon"></i>Копіювати JSON DTO</button>
                 </details>
             </div>
         </div>

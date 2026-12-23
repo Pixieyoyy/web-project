@@ -87,7 +87,7 @@ window.addEventListener("popstate", () => {
 });
 ```
 
-## 2. Скриншоти
+## 2. Скриншоти та перевірка
 
 ### Адреса з параметрами фільтрів
 
@@ -97,17 +97,14 @@ window.addEventListener("popstate", () => {
 
 ![Друга сторінка](screenshots/2-page.png)
 
-### Некоректні параметри
+### Результати інших перевірок
 
-![Некоректні параметри](screenshots/3-invalid.png)
-
-### Перевірка захисту від XSS
-
-![Перевірка XSS](screenshots/4-xss.png)
-
-### history.state у консолі
-
-![history.state](screenshots/5-history-state.png)
+| Адреса або дія | Результат |
+|---|---|
+| `?page=999&sort=hack` | відкривається остання сторінка, адреса виправляється на `?page=4` |
+| `?page=-1` | відкривається перша сторінка, параметр зникає з адреси |
+| `?q=<img src=x onerror=alert(1)>` | запит виводиться звичайним текстом, скрипт не виконується |
+| `history.state` після зміни фільтра | об'єкт із полями `q`, `category`, `sort`, `page`, `minPrice`, `maxPrice`, `perPage` |
 
 ## 3. Додаткові завдання
 

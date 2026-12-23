@@ -147,21 +147,62 @@ function handleOrderSubmit(event) {
 }
 ```
 
-## 2. Скриншоти
+## 2. Результати перевірки
 
 ### Результат runCopyExperiment()
 
-![runCopyExperiment](screenshots/18-1-copy.png)
+```text
+--- 1. Поверхнева копія (spread) ---
+Місто в оригіналі: Львів
+Спільний вкладений об'єкт: true
+--- 2. Копія через JSON ---
+Місто в оригіналі: Київ
+Тип createdAt: string
+Поле comment збереглося: false
+--- 3. Глибока копія (structuredClone) ---
+Місто в оригіналі: Київ
+createdAt є датою: true
+Поле comment збереглося: true
+```
 
 Поверхнева копія змінила місто в оригіналі, бо вкладений об'єкт спільний. Копія через JSON перетворила дату на рядок і втратила поле `comment`. `structuredClone()` зберіг усе й не вплинув на оригінал.
 
 ### Попередній перегляд DTO
 
-![DTO у snake_case](screenshots/18-2-dto.png)
+```json
+{
+  "customer": {
+    "full_name": "Коваленко Олександр",
+    "phone": "+380971234567",
+    "email": "a@b.ua"
+  },
+  "delivery": {
+    "city": "Київ",
+    "branch_id": 12
+  },
+  "payment_method": "apple_pay",
+  "comment": "дзвонити",
+  "promo_code": "SALE10",
+  "items": [
+    { "product_id": 1, "quantity": 2, "client_unit_cost": 10 },
+    { "product_id": 2, "quantity": 1, "client_unit_cost": 17.5 }
+  ],
+  "currency": "UAH",
+  "client_timestamp": "2026-12-23T09:58:19.687Z"
+}
+```
+
+Дані тестові.
 
 ### Перевірка Object.isFrozen()
 
-![Object.isFrozen](screenshots/18-3-frozen.png)
+```js
+[lastOrderDTO, lastOrderDTO.customer, lastOrderDTO.items[0]].map(Object.isFrozen);
+// [true, true, true]
+
+lastOrderDTO.items[0].quantity = 99;
+lastOrderDTO.items[0].quantity; // залишилося 2
+```
 
 ## 3. Додаткові завдання
 
